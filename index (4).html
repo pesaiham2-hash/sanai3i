@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>صنايعي | Sanai3i</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+:root{--sand:#efdcb8;--card:#fffaf0;--ink:#3a2a1a;--nile:#11647a;--clay:#a9472b;--gold:#d59b1e}
+*{box-sizing:border-box}
+body{margin:0;font-family:Cairo,Tahoma,sans-serif;color:var(--ink);background:var(--sand) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Cpath d='M20 4l16 16-16 16L4 20z' fill='none' stroke='%23a9472b' stroke-opacity='.12'/%3E%3C/svg%3E");padding-bottom:80px}
+main{max-width:520px;margin:auto;padding:14px}
+button,input,select,textarea{font:inherit;width:100%;padding:11px;margin:5px 0;border-radius:10px;border:1px solid #c9ad7c;background:var(--card);color:var(--ink)}
+button,.btn{background:var(--nile);color:#fff;border:0;font-weight:700;cursor:pointer}
+.big{text-align:right;padding:22px 16px;font-size:1.3rem;border-radius:22px 22px 6px 6px;border-bottom:6px solid var(--gold)}
+.big small{display:block;font-size:.85rem;font-weight:400}
+.c{background:var(--card);border-radius:14px;padding:12px;margin:10px 0;border:1px solid #d9c196}
+.f{border:2px solid var(--gold)}
+.c img{width:80px;height:80px;object-fit:cover;border-radius:8px;margin-left:6px}
+.btn{display:inline-block;padding:7px 14px;border-radius:8px;text-decoration:none;margin:3px}
+.wa{background:#1d7a45}
+nav{position:fixed;bottom:0;inset-inline:0;display:flex;background:var(--card);border-top:1px solid #c9ad7c;z-index:1000}
+nav button{background:none;color:var(--ink);font-size:.8rem;margin:0;padding:14px 2px}
+#map{height:65vh;border-radius:14px}
+#splash{position:fixed;inset:0;background:var(--sand);z-index:2000;display:grid;place-content:center;text-align:center;transition:opacity .5s}
+#splash div{font-size:4rem}
+#splash span{display:inline-block;animation:spin 1.2s ease-out}
+#splash h1{font-size:2.4rem;animation:zoom 1s .6s both}
+#splash i{position:absolute;bottom:0;inset-inline:0;height:60px;background:var(--nile);border-radius:50% 50% 0 0/100% 100% 0 0}
+@keyframes spin{from{transform:rotate(-360deg) scale(0)}}
+@keyframes zoom{from{transform:scale(.3);opacity:0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style><style>
+:root{--sand:#f3e2bd;--nile:#0f6b7c;--ink:#3b2414;--gold:#e2a52a;--nub:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='12'%3E%3Cpath d='M0 12L6 0l6 12z' fill='%23e2a52a'/%3E%3Cpath d='M12 12L18 0l6 12z' fill='%23fff'/%3E%3Cpath d='M24 12L30 0l6 12z' fill='%23111'/%3E%3C/svg%3E")}
+body::before{content:"";display:block;height:7px;background:linear-gradient(#c8102e 0 33%,#fff 33% 66%,#111 66%)}
+.hero{position:relative;border-radius:18px;overflow:hidden;border:3px solid var(--ink)}
+.hero svg{display:block;width:100%}
+.hero div{position:absolute;top:8px;right:12px;color:#fff;text-shadow:0 2px 5px #000a}
+.hero b{display:block;font-size:1.5rem;font-weight:900}
+.big{position:relative;background:#a8331f;border:0;border-radius:18px;padding-bottom:28px;overflow:hidden}
+.big::after{content:"";position:absolute;left:0;right:0;bottom:0;height:12px;background:var(--nub) repeat-x}
+.big:nth-of-type(2){background:var(--nile)}.big:nth-of-type(3){background:#1f6a3b}
+.chips{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:12px 0}
+.chips button{margin:0;padding:8px 1px;min-height:70px;font-size:.66rem;background:var(--card);color:var(--ink);border:2px solid var(--gold);border-radius:50% 50% 12px 12px}
+.chips button.on{background:var(--gold)}
+.c{border-top:5px solid #a8331f}
+nav{border-top:4px solid var(--gold)}
+#splash{background:linear-gradient(#f4a04c,#f3e2bd 70%)}
+.foot{text-align:center;font-weight:700}
+.guide{display:flex;align-items:center;gap:14px;margin:12px 0}
+.man{width:42%;background:none;border:0;padding:0;margin:0}.man svg{display:block;width:100%}
+.bubble{flex:1;position:relative;background:var(--card);border:3px solid var(--gold);border-radius:22px;padding:12px;font-weight:700;box-shadow:0 6px 16px #3b241433}
+.bubble::after{content:"";position:absolute;right:-15px;top:40%;border:12px solid transparent;border-left-color:var(--gold);border-right:0}
+.bubble button{border-radius:30px}.bubble .alt{background:#a8331f}
+.wave{transform-origin:98px 96px;animation:wave 1.6s ease-in-out infinite}@keyframes wave{50%{transform:rotate(14deg)}}
+</style></head><body>
+<div id="splash"><div><span>🔧</span><span>🔨</span><span>✨</span></div><h1>صنايعي | Sanai3i</h1><p>صنايعية السودان 🇸🇩</p><i></i></div>
+<main id="app"></main>
+<nav></nav>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/firebase@10.14.1/firebase-app-compat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/firebase@10.14.1/firebase-auth-compat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/firebase@10.14.1/firebase-firestore-compat.js"></script>
+<script>
+// ====== الإعدادات: املاها هنا ======
+const CFG={apiKey:'AIzaSyBOlBKQ7OExT36VaeZf0rV3zxDknbsWOUk',authDomain:'snaee-d6dc0.firebaseapp.com',projectId:'snaee-d6dc0',appId:'1:111721310491:web:1ed7dc7f98939f4a598bbe'};
+const BANKAK='رقم حساب بنكك هنا';
+// ===================================
+const db=CFG.projectId?(firebase.initializeApp(CFG),firebase.auth(),firebase.firestore()):null;
+let RV=[];
+const CRAFTS='كهربجي,سباك,نجار,حداد,نقاش,بتاع تكييف,بنا,ميكانيكي,لحام,بتاع ألمنيوم'.split(',');
+const S={'الخرطوم':[15.55,32.53,'الخرطوم,أم درمان,بحري'],'الجزيرة':[14.4,33.52,'ود مدني,الحصاحيصا'],'البحر الأحمر':[19.62,37.22,'بورتسودان,سواكن'],'كسلا':[15.45,36.4,'كسلا,حلفا الجديدة'],'القضارف':[14.03,35.38,'القضارف'],'نهر النيل':[17.7,33.99,'عطبرة,الدامر,شندي'],'الشمالية':[19.17,30.48,'دنقلا,مروي'],'سنار':[13.55,33.62,'سنار,سنجة'],'النيل الأزرق':[11.77,34.35,'الدمازين'],'النيل الأبيض':[13.17,32.67,'كوستي,ربك'],'شمال كردفان':[13.18,30.22,'الأبيض'],'جنوب كردفان':[11.01,29.72,'كادوقلي'],'غرب كردفان':[11.72,28.35,'الفولة,النهود'],'شمال دارفور':[13.63,25.35,'الفاشر'],'جنوب دارفور':[12.05,24.88,'نيالا'],'غرب دارفور':[13.45,22.45,'الجنينة'],'وسط دارفور':[12.9,23.48,'زالنجي'],'شرق دارفور':[11.46,26.13,'الضعين']};
+const names='محمد الطيب,عثمان حسن,أحمد البشير,الصادق عوض,مصعب إدريس,حاتم الأمين,ياسر عبدالله,مجاهد صالح,الفاتح علي,أبوبكر آدم,خالد ميرغني,عمار الزين,منتصر بابكر,وليد الحاج,النذير موسى,هيثم عبدالرحمن,سامي الدود,بدر الدين يوسف,معتز كمال,الزاكي إبراهيم'.split(',');
+let W=db?[]:names.map((n,i)=>{const s=Object.keys(S)[i%18];return{name:n,craft:CRAFTS[i%10],state:s,city:S[s][2].split(',')[0],neighborhood:'وسط البلد',experience:(i%9+2)+' سنين',photos:[],demo:1,id:'d'+i,rating:0}}),A=[],view='home',F={q:'',state:'',city:'',craft:'',fav:false},near=null,map;
+const $=q=>document.querySelector(q);
+const e=t=>String(t??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+const intl=p=>String(p).replace(/\D/g,'').replace(/^0/,'249');
+const opts=(a,l,v)=>`<option value="">${l}</option>`+a.map(x=>`<option ${x==v?'selected':''}>${x}</option>`).join('');
+const imgs=a=>(a||[]).map(u=>`<img src="${e(u)}" alt="صورة الشغل">`).join('');
+const feat=a=>a.plan!='free';
+const pos=(w,i)=>w.lat?[w.lat,w.lng]:[S[w.state][0]+(i%5)*.03,S[w.state][1]+(i%7)*.03];
+const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+
+function rate(){W.forEach(w=>{const r=RV.filter(x=>x.worker_id==w.id);w.rating=r.length?(r.reduce((a,x)=>a+x.stars,0)/r.length).toFixed(1):0})}
+function redraw(){if(view=='home')list();if(view=='ads'||view=='map')go(view)}
+function live(){if(!db)return;const get=s=>s.docs.map(d=>({...d.data(),id:d.id})),fail=()=>alert('ما قدرنا نجيب البيانات، راجع الشبكة');
+ db.collection('workers').onSnapshot(s=>{W=get(s).filter(w=>S[w.state]).sort((a,b)=>b.created_at-a.created_at);rate();redraw()},fail);
+ db.collection('reviews').onSnapshot(s=>{RV=get(s);rate();redraw()},fail);
+ db.collection('ads').where('approved','==',true).onSnapshot(s=>{A=get(s).filter(x=>x.expires_at>Date.now()&&S[x.state]).sort((a,b)=>feat(b)-feat(a));redraw()},fail)}
+
+function card(w,msg){return `<div class="c">${imgs(w.photos?.slice(0,3))}<b>${e(w.name)}</b> (${e(w.craft)}) ${w.rating>0?'⭐ '+e(w.rating):''}<br>${e(w.state)}، ${e(w.city)}، ${e(w.neighborhood)}<br>خبرة: ${e(w.experience||'ما مكتوبة')}<br>${w.demo?'<small>مثال تجريبي بس</small>':`<a class="btn" href="tel:${e(w.phone)}">اتصل بيهو</a><a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/${intl(w.whatsapp||w.phone)}?text=${encodeURIComponent(msg||'السلام عليكم يا أسطى، لقيتك في صنايعي')}">${msg?'ورّيهو طلبك':'كلمو واتساب'}</a>`}<button class="btn" onclick="prof('${e(w.id)}')">صفحتو</button><button class="btn" onclick="fav('${e(w.id)}',this)">${favs().includes(w.id)?'❤️':'🤍'}</button></div>`}
+function favs(){try{return JSON.parse(localStorage.fav||'[]')}catch{return[]}}
+function fav(id,b){let f=favs();f=f.includes(id)?f.filter(x=>x!=id):[...f,id];try{localStorage.fav=JSON.stringify(f)}catch{}b.textContent=f.includes(id)?'❤️':'🤍'}
+async function prof(id){const w=W.find(x=>x.id==id);if(!w)return;view='prof';if(map){map.remove();map=null}scrollTo(0,0);
+ $('#app').innerHTML=card(w)+imgs(w.photos?.slice(3))+'<h2>آراء الزباين</h2><div id="rv">لسه ما في تقييم</div>'+(db&&!w.demo?'<form id="rf"><select name="stars" aria-label="التقييم"><option value="5">⭐⭐⭐⭐⭐</option><option value="4">⭐⭐⭐⭐</option><option value="3">⭐⭐⭐</option><option value="2">⭐⭐</option><option value="1">⭐</option></select><input name="comment" placeholder="رأيك في شغلو" maxlength="300"><button>رسّل تقييمك</button></form>':'');
+ if(!db||w.demo)return;
+ const rv=RV.filter(x=>x.worker_id==id).sort((a,b)=>b.created_at-a.created_at);
+ if(rv.length)$('#rv').innerHTML=rv.map(x=>`<div class="c">${'⭐'.repeat(x.stars)}<br>${e(x.comment)}</div>`).join('');
+ $('#rf').onsubmit=async v=>{v.preventDefault();const d=new FormData(v.target);try{await db.collection('reviews').add({worker_id:id,stars:+d.get('stars'),comment:d.get('comment'),created_at:Date.now()});prof(id)}catch{alert('ما تم الحفظ')}}}
+
+function adCard(a){return `<div class="c ${feat(a)?'f':''}">${feat(a)?'⭐ مميز<br>':''}${imgs(a.photos)}<br><b>${e(a.title)}</b> ${e(a.price)}<br>${e(a.description)}<br><small>${e(a.craft)}، ${e(a.city)}، ${e(a.neighborhood)}</small><br><a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/${intl(a.whatsapp)}">كلمو واتساب</a></div>`}
+function list(){let r=W.filter(w=>(!F.state||w.state==F.state)&&(!F.craft||w.craft==F.craft)&&(!F.city||w.city==F.city)&&(!F.fav||favs().includes(w.id))&&[w.name,w.craft,w.city,w.neighborhood].join(' ').includes(F.q));
+ if(near)r=[...r].sort((a,b)=>dist(pos(a,0),near)-dist(pos(b,0),near));
+ if(F.sort)r=[...r].sort((a,b)=>b.rating-a.rating);
+ $('#list').innerHTML=A.filter(feat).map(adCard).join('')+(r.map(w=>card(w)).join('')||'<p>ما لقينا صنايعي يا زول. جرّب تاني أو سجل أول واحد.</p>')}
+
+const fld=(n,l,x='')=>`<input name="${n}" placeholder="${l}" aria-label="${l}" ${x}>`;
+const place=()=>`<select name="state" required>${opts(Object.keys(S),'ولايتك شنو؟')}</select>${fld('city','ساكن وين؟ (المدينة)','required list="cities"')}${fld('neighborhood','حيك شنو؟','required')}`;
+const craft=l=>`<select name="craft" required>${opts(CRAFTS,l)}</select>`;
+const file=(n,l,x='multiple')=>`<label>${l}<input type="file" name="${n}" accept="image/*" ${x}></label>`;
+const tel=(n,l)=>fld(n,l,'type="tel" required pattern="[0-9+ ]{9,15}"');
+const FORMS={
+ workers:['سجل كعامل',()=>fld('name','اسمك','required')+craft('شغلك شنو؟')+place()+tel('phone','رقمك كم؟')+tel('whatsapp','رقم الواتساب')+fld('experience','خبرتك كم سنة؟')+file('photos','صور شغلك')+'<label><input type="checkbox" name="gps" style="width:auto"> خت موقعي الحالي في الخريطة</label>'],
+ customers:['سجل كداير عامل',()=>fld('name','اسمك','required')+tel('phone','رقمك كم؟')+craft('داير منو؟')+place()+'<textarea name="description" placeholder="وصف الشغل" required></textarea>'+file('photos','صور (لو عندك)')],
+ ads:['أعلن لشغلك قدام الناس',()=>fld('title','عنوان الإعلان','required')+'<textarea name="description" placeholder="وصف الإعلان"></textarea>'+fld('price','السعر أو العرض')+craft('شغلك شنو؟')+place()+tel('whatsapp','رقم الواتساب')+`<select name="plan"><option value="free">مجاني: صورة واحدة، ٧ يوم</option><option value="week">⭐ مميز أسبوع: 5,000 جنيه</option><option value="month">⭐ مميز شهر: 15,000 جنيه</option></select>`+file('photos','الصور (المجاني صورة واحدة، المميز لحد ١٠)')+`<p>للمميز: حوّل بنكك على <b>${BANKAK}</b> وارفع صورة الإشعار</p>`+file('receipt','صورة الإشعار','')]};
+
+async function shrink(f,max=600){const i=await createImageBitmap(f),k=Math.min(1,max/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.5)}
+async function save(ev,t){ev.preventDefault();if(!db)return alert('لسه ما ربطت Firebase، البيانات ما حتتحفظ');
+ const fm=ev.target,b=fm.querySelector('button'),d=new FormData(fm),o={created_at:Date.now()};b.disabled=true;
+ d.forEach((v,k)=>{if(typeof v=='string'&&k!='gps')o[k]=v.trim()});
+ try{
+  let max=t=='workers'?6:4,rec;
+  if(t=='ads'){const free=o.plan=='free';max=free?1:10;o.approved=free;
+   if(free)o.expires_at=Date.now()+7*864e5;
+   else{if(!fm.receipt.files[0])throw Error('ارفع صورة الإشعار');rec=await shrink(fm.receipt.files[0],1000)}}
+  o.photos=await Promise.all([...fm.photos.files].slice(0,max).map(f=>shrink(f)));
+  if(d.get('gps'))await new Promise(ok=>navigator.geolocation.getCurrentPosition(p=>{o.lat=p.coords.latitude;o.lng=p.coords.longitude;ok()},ok,{timeout:8000}));
+  const ref=db.collection(t).doc(),batch=db.batch();batch.set(ref,o);if(rec)batch.set(db.collection('receipts').doc(ref.id),{img:rec});await batch.commit();
+  if(t=='customers'){const m=W.filter(w=>w.craft==o.craft&&w.state==o.state).sort((a,b)=>(b.city==o.city)-(a.city==o.city));
+   const msg=`في زبون دايرك: ${o.name}، ${o.city} ${o.neighborhood}. ${o.description}. رقمو ${o.phone}`;
+   $('#app').innerHTML='<h2>طلبك وصل</h2>'+(m.map(w=>card(w,msg)).join('')||'<p>لسه ما في صنايعي مطابق في ولايتك.</p>')}
+  else{alert(t=='ads'?(o.approved?'إعلانك ظهر للناس':'وصلنا إشعارك، منتظرين موافقة المدير'):'مبروك يا أسطى، تم تسجيلك');go(t=='ads'?'ads':'home')}
+ }catch(x){alert('ما تم الحفظ: '+x.message);b.disabled=false}}
+
+const ICONS=['⚡','🚰','🪚','⚒️','🎨','❄️','🧱','🚗','🔥','🪟'];
+const HERO=`<div class="hero"><svg viewBox="0 0 360 180" aria-hidden="true"><defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#c4451f"/><stop offset="1" stop-color="#f8c35f"/></linearGradient></defs><path fill="url(#sky)" d="M0 0h360v180H0z"/><circle cx="92" cy="92" r="30" fill="#ffe29a"/><path fill="#7a3b1d" d="M10 140l20-48h5l20 48zM48 140l27-72h6l27 72zM106 140l19-52h5l19 52z"/><path fill="#e8bd74" d="M0 134q90-12 180 2t180-4v50H0z"/><path fill="#0f6b7c" d="M0 152q45-10 90 0t90 0 90 0 90 0v28H0z"/><path fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="2" d="M20 167q15-6 30 0t30 0M190 170q15-6 30 0t30 0"/><path stroke="#5e2a12" stroke-width="7" fill="none" d="M177 146q-6-34 5-68"/><path stroke="#1f6a3b" stroke-width="6" stroke-linecap="round" fill="none" d="M182 78q-20-20-38 2M182 78q-10-30-32-22M182 78q8-30 32-20M182 78q24-16 38 8"/><path fill="#fff" d="M282 108v44h-30z"/><path fill="#3b2414" d="M244 154h64l-12 11h-42z"/></svg><div><b>حبابك يا زول 👋</b>صنايعية بلدك جنبك</div></div>`;
+const MAN=`<svg viewBox="0 0 140 200" aria-hidden="true"><defs><radialGradient id="sk" cx=".35" cy=".3" r=".8"><stop stop-color="#c98a5c"/><stop offset="1" stop-color="#6e3b1f"/></radialGradient><linearGradient id="cl"><stop stop-color="#fff"/><stop offset=".6" stop-color="#f4f7fb"/><stop offset="1" stop-color="#bcc7d6"/></linearGradient></defs>
+<ellipse cx="70" cy="192" rx="46" ry="6" fill="#0003"/><g fill="#b5651d"><ellipse cx="53" cy="187" rx="16" ry="8"/><ellipse cx="88" cy="187" rx="16" ry="8"/></g>
+<path d="M45 90Q70 78 95 90L108 184Q70 195 32 184Z" fill="url(#cl)" stroke="#aab6c6"/><path d="M70 92v32" stroke="#aab6c6" stroke-width="2"/>
+<path d="M47 96Q28 112 31 140" stroke="#e8edf4" stroke-width="18" stroke-linecap="round" fill="none"/><circle cx="31" cy="148" r="9" fill="url(#sk)"/>
+<g class="wave"><path d="M93 96Q116 102 119 74" stroke="#e8edf4" stroke-width="18" stroke-linecap="round" fill="none"/><circle cx="120" cy="61" r="11" fill="url(#sk)"/><path d="M113 56l-3-10M120 52v-11M127 55l4-10" stroke="#8a4f2c" stroke-width="5" stroke-linecap="round"/></g>
+<path d="M49 89Q62 110 56 162h13Q70 112 62 87Z" fill="#e2a52a"/>
+<rect x="61" y="76" width="18" height="15" rx="6" fill="#7a4526"/><g fill="url(#sk)"><circle cx="43" cy="60" r="7"/><circle cx="97" cy="60" r="7"/><ellipse cx="70" cy="57" rx="27" ry="29"/></g>
+<g fill="#fff"><ellipse cx="60" cy="56" rx="6" ry="7"/><ellipse cx="81" cy="56" rx="6" ry="7"/><path d="M59 73q11 14 23 0z"/></g><g fill="#1d130c"><circle cx="61" cy="57" r="3.6"/><circle cx="80" cy="57" r="3.6"/><path d="M55 71q8-7 15-1 7-6 15 1-8 4-15 0-7 4-15 0z"/></g><g fill="#fff"><circle cx="62.5" cy="55.5" r="1.4"/><circle cx="81.500" cy="55.5" r="1.4"/></g>
+<path d="M39 45Q34 8 70 8t31 37Q86 35 70 36T39 45Z" fill="url(#cl)" stroke="#aab6c6"/><path d="M42 35q25-20 56-4M46 24q22-14 46-1M56 14q16-5 30 4" stroke="#aab6c6" stroke-width="2" fill="none"/>
+<g fill="#fff" opacity=".65"><ellipse cx="55" cy="18" rx="9" ry="4"/><ellipse cx="52" cy="46" rx="5" ry="3"/></g></svg>`;
+const GUIDE=`<div class="guide"><button class="man" onclick="say()" aria-label="اسمع الترحيب">${MAN}</button><div class="bubble">حبابك! داير تفتش عن عامل، ولا تسجل كعامل؟<button onclick="seek()">🔎 البحث عن عامل</button><button class="alt" onclick="go('workersF')">🛠️ سجل كعامل</button></div></div>`;
+function say(){if(!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance('حبابك يا زول. داير تفتش عن عامل، ولا تسجل كعامل؟');u.lang='ar';speechSynthesis.speak(u)}
+function seek(){$('#q').scrollIntoView({behavior:'smooth'})}
+function pick(c,b){F.craft=F.craft==c?'':c;$('#cr').value=F.craft;document.querySelectorAll('.chips button').forEach(x=>x.classList.remove('on'));if(F.craft)b.classList.add('on');list();$('#list').scrollIntoView({behavior:'smooth'})}
+function go(v){view=v;scrollTo(0,0);const a=$('#app');if(map){map.remove();map=null}
+ if(v=='home'){a.innerHTML=HERO+GUIDE+[['workers','أنا صنايعي وداير شغل'],['customers','أنا داير صنايعي يشتغل لي'],['ads','ورّي شغلك للناس']].map(([k,s])=>`<button class="big" onclick="go('${k}F')">${FORMS[k][0]}<small>${s}</small></button>`).join('')+
+  `<div class="chips">${CRAFTS.map((c,i)=>`<button class="${F.craft==c?'on':''}" onclick="pick('${c}',this)">${ICONS[i]}<br>${c}</button>`).join('')}</div><input id="q" placeholder="فتش هنا" value="${e(F.q)}"><button onclick="voice()">🎤 فتش بصوتك</button><select id="st">${opts(Object.keys(S),'كل الولايات',F.state)}</select><select id="cr">${opts(CRAFTS,'كل الصنايع',F.craft)}</select><select id="ct">${opts(F.state?S[F.state][2].split(','):[],'كل المدن',F.city)}</select><button onclick="gps()">📍 قريب مني</button><button onclick="F.fav=!F.fav;list()">❤️ المفضلين</button><button onclick="F.sort=!F.sort;list()">⭐ الأعلى تقييم</button><h2>الصنايعية القريبين منك</h2><div id="list"></div><p class="foot">صنع بي حب لي أهل السودان 🇸🇩</p>`;
+  $('#q').oninput=x=>{F.q=x.target.value;list()};$('#st').onchange=x=>{F.state=x.target.value;F.city='';go('home')};$('#ct').onchange=x=>{F.city=x.target.value;list()};$('#cr').onchange=x=>{F.craft=x.target.value;list()};list()}
+ else if(v.endsWith('F')){const t=v.slice(0,-1);a.innerHTML=`<h2>${FORMS[t][0]}</h2><form onsubmit="save(event,'${t}')">${FORMS[t][1]()}<datalist id="cities">${Object.values(S).flatMap(s=>s[2].split(',')).map(c=>`<option>${c}</option>`).join('')}</datalist><button>رسّل</button></form>`}
+ else if(v=='ads')a.innerHTML='<h2>إعلانات الصنايعية</h2>'+(A.map(adCard).join('')||'<p>لسه ما في إعلانات. أعلن لشغلك من الرئيسية.</p>');
+ else if(v=='map'){a.innerHTML='<div id="map"></div>';map=L.map('map').setView([15.5,30],5);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap'}).addTo(map);
+  Object.entries(S).forEach(([n,s])=>L.circleMarker([s[0],s[1]],{radius:9,color:'#11647a'}).addTo(map).bindTooltip(n).on('click',()=>{F.state=n;F.city='';map.setView([s[0],s[1]],10)}));
+  W.forEach((w,i)=>S[w.state]&&L.marker(pos(w,i)).addTo(map).bindPopup(card(w)));
+  A.forEach((x,i)=>S[x.state]&&L.marker(pos(x,i+3)).addTo(map).bindPopup(adCard(x)))}
+ else admin()}
+
+async function admin(){const a=$('#app');if(!db)return a.innerHTML='<p>اربط Firebase أول.</p>';
+ const auth=firebase.auth();
+ if(!auth.currentUser){a.innerHTML='<h2>دخول المدير</h2><input id="em" type="email" placeholder="الإيميل"><input id="pw" type="password" placeholder="كلمة السر"><button id="in">ادخل</button>';
+  $('#in').onclick=async()=>{try{await auth.signInWithEmailAndPassword($('#em').value,$('#pw').value);admin()}catch{alert('البيانات غلط')}};return}
+ try{const s=await db.collection('ads').where('approved','==',false).get();
+  a.innerHTML='<h2>طلبات الإعلان المميز</h2>';
+  for(const doc of s.docs){const x=doc.data(),r=await db.collection('receipts').doc(doc.id).get(),d=document.createElement('div');
+   d.innerHTML=adCard(x)+`<img src="${e(r.data()?.img)}" alt="صورة الإشعار" style="width:100%"><p>المبلغ المطلوب: ${x.plan=='week'?'5,000':'15,000'} جنيه</p><button>وافق</button>`;
+   d.querySelector('button').onclick=async()=>{await doc.ref.update({approved:true,expires_at:Date.now()+(x.plan=='week'?7:30)*864e5});d.remove()};a.append(d)}
+ }catch{a.innerHTML='<p>الحساب دا ما عندو صلاحية المدير.</p>'}}
+
+function voice(){const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R)return alert('متصفحك ما بيدعم البحث الصوتي');
+ const r=new R();r.lang='ar-SD';r.onresult=x=>{const t=x.results[0][0].transcript,c=CRAFTS.find(c=>t.includes(c)),s=Object.keys(S).find(s=>t.includes(s));F.city='';F.craft=c||'';F.state=s||'';F.q=c||s?'':t;go('home')};r.start()}
+function gps(){navigator.geolocation.getCurrentPosition(p=>{near=[p.coords.latitude,p.coords.longitude];list()},()=>alert('اسمح بالموقع أول'))}
+
+$('nav').innerHTML=[['home','🏠 الرئيسية'],['map','🗺️ الخريطة'],['customersF','🛠️ اطلب عامل'],['ads','📢 الإعلانات'],['admin','👤 حسابي']].map(([k,l])=>`<button onclick="go('${k}')">${l}</button>`).join('');
+let rang=false;function chime(){if(rang)return;const c=new AudioContext();if(c.state!='running')return;rang=true;const o=c.createOscillator(),g=c.createGain();o.frequency.value=880;g.gain.setValueAtTime(.15,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+1);o.connect(g).connect(c.destination);o.start();o.stop(c.currentTime+1)}
+chime();addEventListener('pointerdown',chime,{once:true});
+setTimeout(()=>{$('#splash').style.opacity=0;setTimeout(()=>$('#splash').remove(),500)},2500);
+go('home');live();
+</script></body></html>
