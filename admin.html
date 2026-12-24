@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>لوحة المدير | صنايعي</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap">
+<style>
+:root{
+  --bg:#f6f4ef;--card:#ffffff;--ink:#1b262c;--muted:#5c6b73;
+  --nile:#0b4f6c;--nile-dark:#07364a;--gold:#c89d54;--clay:#8e3b2e;--border:#e6e0d4;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:Cairo,Tahoma,sans-serif;color:var(--ink);background:var(--bg);padding-bottom:84px}
+body::before{content:"";display:block;height:4px;background:linear-gradient(90deg,var(--nile-dark),var(--gold),var(--clay))}
+header{background:var(--nile-dark);color:#fff;padding:16px;text-align:center;font-weight:900;font-size:1.2rem;border-bottom:3px solid var(--gold)}
+main{max-width:520px;margin:auto;padding:16px}
+input,select,textarea,button{font:inherit;width:100%;padding:11px 13px;margin:6px 0;border-radius:12px;border:1px solid var(--border);background:var(--card);color:var(--ink)}
+button{background:var(--nile);color:#fff;border:0;font-weight:700;cursor:pointer}
+.btn-ok{background:#1b7a43}
+.btn-del{background:var(--clay)}
+.btn-gold{background:var(--gold)}
+.c{background:var(--card);border-radius:16px;padding:14px;margin:12px 0;border:1px solid var(--border);box-shadow:0 4px 12px rgba(0,0,0,.04)}
+.c img{width:100%;max-height:260px;object-fit:contain;border-radius:10px;border:1px solid var(--border);margin:8px 0;background:#fafafa}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+nav{position:fixed;bottom:0;inset-inline:0;display:flex;background:#fff;border-top:1px solid var(--border);z-index:1000;padding:6px}
+nav button{background:none;color:var(--muted);margin:0;padding:8px 2px;font-size:.78rem;border-radius:10px}
+nav button.active{color:var(--nile);background:rgba(11,79,108,.08)}
+.badge{display:inline-block;padding:2px 8px;border-radius:12px;font-size:.75rem;font-weight:700;background:#f0ece3;color:var(--nile-dark)}
+</style></head><body>
+
+<header>لوحة إدارة تطبيق صنايعي</header>
+<main id="app"></main>
+<nav id="nav" style="display:none"></nav>
+
+<script src="https://cdn.jsdelivr.net/npm/firebase@10.14.1/firebase-app-compat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/firebase@10.14.1/firebase-auth-compat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/firebase@10.14.1/firebase-firestore-compat.js"></script>
+<script>
+const CFG={apiKey:'AIzaSyBOlBKQ7OExT36VaeZf0rV3zxDknbsWOUk',authDomain:'snaee-d6dc0.firebaseapp.com',projectId:'snaee-d6dc0',appId:'1:111721310491:web:1ed7dc7f98939f4a598bbe'};
+firebase.initializeApp(CFG);
+const auth=firebase.auth(), db=firebase.firestore();
+const $=q=>document.querySelector(q);
+const e=t=>String(t??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+
+const CRAFTS='كهربجي,سباك,نجار,حداد,نقاش,بتاع تكييف,بنا,ميكانيكي,لحام,بتاع ألمنيوم,طاقة شمسية,سيراميك وبورسلين,جبس وديكور,سائق / ترحال,توصيل طلبات,فني موبايلات,كاميرات ومراقبة,خياط,حلاق,نظافة عامة,أعمال حرة / مهنة أخرى'.split(',');
+const STATES=['الخرطوم','الجزيرة','البحر الأحمر','كسلا','القضارف','نهر النيل','الشمالية','سنار','النيل الأزرق','النيل الأبيض','شمال كردفان','جنوب كردفان','غرب كردفان','شمال دارفور','جنوب دارفور','غرب دارفور','وسط دارفور','شرق دارفور'];
+const opts=(a,l)=> `<option value="">${l}</option>`+a.map(x=>`<option>${x}</option>`).join('');
+
+auth.onAuthStateChanged(u=>{
+  if(!u){
+    $('#nav').style.display='none';
+    $('#app').innerHTML=`<div class="c">
+      <h3 style="margin-top:0;color:var(--nile-dark)">تسجيل دخول المدير</h3>
+      <input id="em" type="email" placeholder="البريد الإلكتروني">
+      <input id="pw" type="password" placeholder="كلمة المرور">
+      <button onclick="login()">دخول</button>
+    </div>`;
+  } else {
+    $('#nav').style.display='flex';
+    go('pending');
+  }
+});
+
+async function login(){
+  try{ await auth.signInWithEmailAndPassword($('#em').value.trim(), $('#pw').value); }
+  catch{ alert('بيانات الدخول غير صحيحة'); }
+}
+
+function setNav(v){
+  document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('active', b.dataset.v==v));
+}
+
+async function go(v){
+  setNav(v);
+  const a=$('#app');
+  a.innerHTML='<p style="text-align:center">جاري التحميل...</p>';
+
+  if(v=='pending'){
+    const s=await db.collection('ads').where('approved','==',false).get();
+    if(s.empty) return a.innerHTML='<div class="c" style="text-align:center;color:var(--muted)">لا توجد إعلانات معلقة حالياً 🎉</div>';
+    a.innerHTML='<h3>إعلانات بانتظار الموافقة</h3>';
+    for(const doc of s.docs){
+      const x=doc.data(), r=await db.collection('receipts').doc(doc.id).get();
+      const d=document.createElement('div'); d.className='c';
+      d.innerHTML=`<span class="badge">${x.plan=='week'?'أسبوع - 5,000':'شهر - 15,000'}</span>
+        <h4>${e(x.title)}</h4>
+        <p>${e(x.description)}<br><b>المهنة:</b> ${e(x.craft)} | <b>المكان:</b> ${e(x.state)} - ${e(x.city)}<br><b>واتساب:</b> ${e(x.whatsapp)}</p>
+        ${r.data()?.img?`<img src="${e(r.data().img)}" alt="إشعار التحويل">`:'<p style="color:var(--clay)">لا يوجد إشعار مرفق</p>'}
+        <div class="row">
+          <button class="btn-ok" onclick="approve('${doc.id}','${x.plan}',this)">✅ اعتماد ونشر</button>
+          <button class="btn-del" onclick="delAd('${doc.id}',this)">🗑️ رفض وحذف</button>
+        </div>`;
+      a.append(d);
+    }
+  }
+  else if(v=='add'){
+    a.innerHTML=`<form class="c" onsubmit="addAd(event)">
+      <h3 style="margin-top:0;color:var(--nile-dark)">إضافة إعلان مباشرة</h3>
+      <input name="title" placeholder="عنوان الإعلان" required>
+      <textarea name="description" placeholder="وصف الإعلان" rows="3"></textarea>
+      <input name="price" placeholder="السعر أو العرض">
+      <select name="craft" required>${opts(CRAFTS,'اختر المهنة')}</select>
+      <select name="state" required>${opts(STATES,'اختر الولاية')}</select>
+      <input name="city" placeholder="المدينة" required>
+      <input name="neighborhood" placeholder="الحي" required>
+      <input name="whatsapp" type="tel" placeholder="رقم الواتساب" required>
+      <select name="plan">
+        <option value="week">⭐ مميز أسبوع (7 أيام)</option>
+        <option value="month">⭐ مميز شهر (30 يوم)</option>
+        <option value="free">مجاني (7 أيام)</option>
+      </select>
+      <label style="display:block;font-size:.85rem;font-weight:700">صور الإعلان<input type="file" name="photos" accept="image/*" multiple></label>
+      <button class="btn-gold">نشر الإعلان فوراً</button>
+    </form>`;
+  }
+  else if(v=='all'){
+    const s=await db.collection('ads').where('approved','==',true).get();
+    if(s.empty) return a.innerHTML='<div class="c" style="text-align:center">لا توجد إعلانات منشورة.</div>';
+    a.innerHTML='<h3>الإعلانات النشطة</h3>';
+    s.docs.forEach(doc=>{
+      const x=doc.data(), d=document.createElement('div'); d.className='c';
+      d.innerHTML=`<b>${e(x.title)}</b> <span class="badge">${e(x.plan)}</span><br>
+        <small>${e(x.craft)} • ${e(x.state)} - ${e(x.city)}</small>
+        <button class="btn-del" style="margin-top:8px" onclick="delAd('${doc.id}',this)">🗑️ حذف الإعلان</button>`;
+      a.append(d);
+    });
+  }
+}
+
+async function approve(id,plan,btn){
+  btn.disabled=true;
+  await db.collection('ads').doc(id).update({approved:true, expires_at:Date.now()+(plan=='week'?7:30)*864e5});
+  btn.closest('.c').remove();
+}
+async function delAd(id,btn){
+  if(!confirm('متأكد من حذف الإعلان؟')) return;
+  btn.disabled=true;
+  await db.collection('ads').doc(id).delete();
+  btn.closest('.c').remove();
+}
+async function shrink(f){
+  const i=await createImageBitmap(f),k=Math.min(1,600/Math.max(i.width,i.height)),c=document.createElement('canvas');
+  c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);
+  return c.toDataURL('image/jpeg',.5);
+}
+async function addAd(ev){
+  ev.preventDefault();
+  const fm=ev.target, b=fm.querySelector('button'), d=new FormData(fm); b.disabled=true;
+  const days = d.get('plan')=='month' ? 30 : 7;
+  const o={created_at:Date.now(), approved:true, expires_at:Date.now()+days*864e5};
+  d.forEach((v,k)=>{if(typeof v=='string') o[k]=v.trim()});
+  try{
+    o.photos = await Promise.all([...fm.photos.files].slice(0,5).map(shrink));
+    await db.collection('ads').add(o);
+    alert('تم نشر الإعلان في التطبيق بنجاح ✅');
+    go('all');
+  }catch(x){ alert('خطأ: '+x.message); b.disabled=false; }
+}
+
+$('#nav').innerHTML=`
+  <button data-v="pending" onclick="go('pending')">⏳ المعلقة</button>
+  <button data-v="add" onclick="go('add')">➕ إضافة</button>
+  <button data-v="all" onclick="go('all')">📢 النشطة</button>
+  <button onclick="auth.signOut()">🚪 خروج</button>`;
+</script></body></html>
